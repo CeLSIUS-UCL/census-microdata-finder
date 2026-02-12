@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CeLSIUS Census Microdata Sample Finder</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 36px 40px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            margin: 0 0 8px 0;
+            font-size: 26px;
+            font-weight: 700;
+            color: #500778;
+            letter-spacing: -0.3px;
+        }
+        
+        .description {
+            margin: 0 0 28px 0;
+            font-size: 14px;
+            color: #555;
+            line-height: 1.6;
+            max-width: 720px;
+        }
+        
+        .sidebar {
+            margin-bottom: 24px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            font-size: 13px;
+            color: #333;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        
+        select {
+            width: 100%;
+            max-width: 240px;
+            padding: 9px 14px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 14px;
+            background-color: white;
+            font-family: 'DM Sans', sans-serif;
+            color: #333;
+            cursor: pointer;
+            transition: border-color 0.15s;
+        }
+        
+        select:hover {
+            border-color: #999;
+        }
+        
+        select:focus {
+            outline: none;
+            border-color: #500778;
+            box-shadow: 0 0 0 2px rgba(80, 7, 120, 0.12);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 4px;
+            font-size: 13.5px;
+        }
+        
+        thead th {
+            background-color: #f8f9fa;
+            padding: 10px 14px;
+            text-align: left;
+            border-bottom: 2px solid #dee2e6;
+            font-weight: 600;
+            font-size: 12px;
+            color: #555;
+            text-transform: uppercase;
+            letter-spacing: 0.35px;
+            white-space: nowrap;
+        }
+        
+        td {
+            padding: 11px 14px;
+            border-bottom: 1px solid #eee;
+            color: #333;
+            line-height: 1.4;
+        }
+        
+        td.num, th.num {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+        
+        tbody tr {
+            cursor: pointer;
+            transition: background-color 0.12s;
+        }
+        
+        tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        tbody tr.selected {
+            background-color: #f3e8f9;
+        }
+        
+        tbody tr.selected:hover {
+            background-color: #edddf5;
+        }
+        
+        /* Details panel */
+        .details-panel {
+            margin-top: 28px;
+            padding: 24px 28px;
+            background-color: #f8f9fa;
+            border-radius: 6px;
+            border-left: 4px solid #500778;
+        }
+        
+        .details-panel h4 {
+            margin: 0 0 20px 0;
+            font-size: 16px;
+            font-weight: 600;
+            color: #500778;
+            letter-spacing: -0.1px;
+        }
+        
+        .detail-section {
+            margin-bottom: 24px;
+        }
+        
+        .detail-section:last-child {
+            margin-bottom: 0;
+        }
+        
+        .detail-label {
+            font-weight: 600;
+            font-size: 12.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.35px;
+            color: #444;
+            margin-bottom: 5px;
+        }
+        
+        .detail-text {
+            font-size: 14px;
+            color: #444;
+            line-height: 1.65;
+        }
+        
+        .detail-text a {
+            color: #0645ad;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        .detail-text a:hover {
+            text-decoration: underline;
+        }
+        
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 22px;
+            }
+            
+            .description {
+                font-size: 13px;
+            }
+            
+            table {
+                font-size: 12px;
+            }
+            
+            thead th {
+                font-size: 11px;
+                padding: 8px 10px;
+            }
+            
+            td {
+                padding: 9px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>CeLSIUS Census Microdata Sample Finder</h1>
+        <p class="description">
+            Browse the available census microdata sample files for research.<br>
+            Select a year, then click any row to view access details, documentation, and metadata.
+        </p>
+        
+        <div class="sidebar">
+            <label for="yearSelect">Census Year</label>
+            <select id="yearSelect">
+            </select>
+        </div>
+        
+        <div id="tableContainer"></div>
+        <div id="detailsPanel"></div>
+    </div>
+
+    <script>
+        // Embedded data
+        const microdataRaw = [
+  {
+    "Census year": "1961",
+    "Security level": "Public",
+    "Sample type": "Individual",
+    "Sample size": "1%",
+    "Number of records": "522,157",
+    "Number of variables": "14",
+    "Geographical coverage": "Great Britain",
+    "Lowest geography": "Government Office Regions",
+    "dd_link": "https://doc.ukdataservice.ac.uk/doc/8274/mrdoc/allissue/cmogl61_ukda_data_dictionary.rtf",
+    "access_serv": "UK Data Service (UKDS)",
+    "catalogue_serv": "UKDS",
+    "support_serv": "UKDS",
+    "reg_serv": "UKDS",
+    "dd_serv": "UKDS",
+    "add_serv": "",
+    "Link": "https://datacatalogue.ukdataservice.ac.uk/studies/study/8274#details",
+    "doc_link": "https://datacatalogue.ukdataservice.ac.uk/studies/study/8274#documentation",
+    "add_link": ""
+  },
+  {
+    "Census year": "1961",
+    "Security level": "Safeguarded",
+    "Sample type": "Individual",
+    "Sample size": "5%",
+    "Number of records": "2,610,783",
+    "Number of variables": "49",
+    "Geographical coverage": "Great Britain",
+    "Lowest geography": "Local Authority Districts",
+    "dd_link": "https://doc.ukdataservice.ac.uk/doc/8272/mrdoc/allissue/cmsafeind61_ukda_data_dictionary.rtf",
+    "access_serv": "UK Data Service (UKDS)",
+    "catalogue_serv": "UKDS",
+    "support_serv": "UKDS",
+    "reg_serv": "UKDS",
+    "dd_serv": "UKDS",
+    "add_serv": "",
+    "Link": "https://datacatalogue.ukdataservice.ac.uk/studies/study/8272#details",
+    "doc_link": "https://datacatalogue.ukdataservice.ac.uk/studies/study/8272#documentation",
+    "add_link": ""
+  },
+  {
+    "Census year": "1961",
+    "Security level": "Safeguarded",
+    "Sample type": "Household",
+    "Sample size": "0.95%",
+    "Number of records": "495,964",
+    "Number of variables": "53",
+    "Geographical coverage": "Great Britain",
+    "Lowest geography": "Government Office Regions",
+    "dd_link": "https://doc.ukdataservice.ac.uk/doc/8273/mrdoc/allissue/cmsafehhd61_ukda_data_dictionary.rtf",
+    "access_serv": "UK Data Service (UKDS)",
+    "catalogue_serv": "UKDS",
+    "support_serv": "UKDS",
+    "reg_serv": "UKDS",
+    "dd_serv": "UKDS",
+    "add_serv": "",
+    "Link": "https://datacatalogue.ukdataservice.ac.uk/studies/study/8273#details",
+    "doc_link": "https://datacatalogue.ukdataservice.ac.uk/studies/study/8273#documentation",
+    "add_link": ""
+  },
+  {
+    "Census year": "1961",
+    "Security level": "Secure",
+    "Sample type": "Individual",
+    "Sample size": "9%",
+    "Number of records": "4,699,426",
+    "Number of variables": "86",
+    "Geographical coverage": "Great Britain",
+    "Lowest geography": "Local Authority Districts",
+    "dd_link": "https://doc.ukdataservice.ac.uk/doc/8275/mrdoc/pdf/8275_ukda_data_dictionary.pdf",
+    "access_serv": "UK Data Service (UKDS)",
+    "catalogue_serv": "UKDS",
+    "support_serv": "UKDS",
+    "reg_serv": "UKDS",
+    "dd_serv": "UKDS",
+    "add_serv": "",
+    "Link": "https://datacatalogue.ukdataservice.ac.uk/studies/study/8275#details",
+    "doc_link": "https://datacatalogue.ukdataservice.ac.uk/studies/study/8275#documentation",
+    "add_link": ""
+  },
+  {
+    "Census year": "1971",
+    "Security level": "Public",
+    "Sample type": "Individual",
+    "Sample size": "1%",
+    "Number of records": "490,429",
+    "Number of variables": "17",
+    "Geographical coverage": "Great Britain",
+    "Lowest geography": "Government Office Regions",
+    "dd_link": "https://doc.ukdataservice.ac.uk/doc/8270/mrdoc/allissue/cmogl71_ukda_data_dictionary.rtf",
+    "access_serv": "UK Data Service (UKDS)",
+    "catalogue_serv": "UKDS",
+    "support_serv": "UKDS",
+    "reg_serv": "UKDS",
+    "dd_serv": "UKDS",
+    "add_serv": "",
+    "Link": "https://datacatalogue.ukdataservice.ac.uk/studies/study/8270#details",
+    "doc_link": "https://datacatalogue.ukdataservice.ac.uk/studies/study/8270#documentation",
+    "add_link": ""
+  },
+  {
+    "Census year": "1971",
+    "Security level": "Safeguarded",
+    "Sample type": "Individual",
+    "Sample size": "5%",
+    "Number of records": "2,452,143",
+    "Number of variables": "80",
+    "Geographical coverage": "Great Britain",
+    "Lowest geography": "Local Authority Districts",
+    "dd_link": "https://doc.ukdataservice.ac.uk/doc/8268/mrdoc/allissue/cmsafeind71_ukda_data_dictionary.rtf",
+    "access_serv": "UK Data Service (UKDS)",
+    "catalogue_serv": "UKDS",
+    "support_serv": "UKDS",
+    "reg_serv": "UKDS",
+    "dd_serv": "UKDS",
+    "add_serv": "",
+    "Link": "https://datacatalogue.ukdataservice.ac.uk/studies/study/8268#details",
+    "doc_link": "https://datacatalogue.ukdataservice.ac.uk/studies/study/8268#documentation",
+    "add_link": ""
+  },
+  {
+    "Census year": "1971",
+    "Security level": "Safeguarded",
+    "Sample type": "Household",
+    "Sample size": "0.95%",
+    "Number of records": "465,878",
+    "Number of variables": "122",
+    "Geographical coverage": "Great Britain",
+    "Lowest geography": "Government Office Regions",
+    "dd_link": "https://doc.ukdataservice.ac.uk/doc/8269/mrdoc/allissue/cmsafehhd71_ukda_data_dictionary.rtf",
+    "access_serv": "UK Data Service (UKDS)",
+    "catalogue_serv": "UKDS",
+    "support_serv": "UKDS",
+    "reg_serv": "UKDS",
+    "dd_serv": "UKDS",
+    "add_serv": "",
+    "Link": "https://datacatalogue.ukdataservice.ac.uk/studies/study/8269#details",
+    "doc_link": "https://datacatalogue.ukdataservice.ac.uk/studies/study/8269#documentation",
+    "add_link": ""
+  },
+  {
+    "Census year": "1971",
+    "Security level": "Secure",
+    "Sample type": "Individual",
+    "Sample size": "9%",
+    "Number of records": "4,413,622",
+    "Number of variables": "255",
+    "Geographical coverage": "Great Britain",
+    "Lowest geography": "Local Authority Districts",
+    "dd_link": "https://doc.ukdataservice.ac.uk/doc/8271/mrdoc/pdf/8271_ukda_data_dictionary.pdf",
+    "access_serv": "UK Data Service (UKDS)",
+    "catalogue_serv": "UKDS",
+    "support_serv": "UKDS",
+    "reg_serv": "UKDS",
+    "dd_serv": "UKDS",
+    "add_serv": "",
+    "Link": "https://datacatalogue.ukdataservice.ac.uk/studies/study/8271#details",
+    "doc_link": "https://datacatalogue.ukdataservice.ac.uk/studies/study/8271#documentation",
+    "add_link": ""
+  },
+  {
+    "Census year": "1981",
+    "Security level": "Public",
+    "Sample type": "Individual",
+    "Sample size": "1%",
+    "Number of records": "550,074",
+    "Number of variables": "15",
+    "Geographical coverage": "Great Britain",
+    "Lowest geography": "Government Office Regions",
+    "dd_link": "https://doc.ukdataservice.ac.uk/doc/8243/mrdoc/allissue/cmogl81_ukda_data_dictionary.rtf",
+    "access_serv": "UK Data Service (UKDS)",
+    "catalogue_serv": "UKDS",
+    "support_serv": "UKDS",
+    "reg_serv": "UKDS",
+    "dd_serv": "UKDS",
+    "add_serv": "",
+    "Link": "https://datacatalogue.ukdataservice.ac.uk/studies/study/8243#details",
+    "doc_link": "https://datacatalogue.ukdataservice.ac.uk/studies/study/8243#documentation",
+    "add_link": ""
+  },
+  {
+    "Census year": "1981",
+    "Security level": "Safeguarded",
+    "Sample type": "Individual",
+    "Sample size": "5%",
+    "Number of records": "2,750,369",
+    "Number of variables": "74",
+    "Geographical coverage": "Great Britain",
+    "Lowest geography": "Local Authority Districts",
+    "dd_link": "https://doc.ukdataservice.ac.uk/doc/8241/mrdoc/allissue/cmsafeind81_ukda_data_dictionary.rtf",
+    "access_serv": "UK Data Service (UKDS)",
+    "catalogue_serv": "UKDS",
+    "support_serv": "UKDS",
+    "reg_serv": "UKDS",
+    "dd_serv": "UKDS",
+    "add_serv": "",
+    "Link": "https://datacatalogue.ukdataservice.ac.uk/studies/study/8241#details",
+    "doc_link": "https://datacatalogue.ukdataservice.ac.uk/studies/study/8241#documentation",
+    "add_link": ""
+  },
+  {
+    "Census year": "1981",
+    "Security level": "Safeguarded",
+    "Sample type": "Household",
+    "Sample size": "0.95%",
+    "Number of records": "522,335",
+    "Number of variables": "78",
+    "Geographical coverage": "Great Britain",
+    "Lowest geography": "Government Office Regions",
+    "dd_link": "https://doc.ukdataservice.ac.uk/doc/8242/mrdoc/allissue/cmsafehhd81_ukda_data_dictionary.rtf",
+    "access_serv": "UK Data Service (UKDS)",
+    "catalogue_serv": "UKDS",
+    "support_serv": "UKDS",
+    "reg_serv": "UKDS",
+    "dd_serv": "UKDS",
+    "add_serv": "",
+    "Link": "https://datacatalogue.ukdataservice.ac.uk/studies/study/8242#details",
+    "doc_link": "https://datacatalogue.ukdataservice.ac.uk/studies/study/8242#documentation",
+    "add_link": ""
+  },
+  {
+    "Census year": "1981",
+    "Security level": "Secure",
+    "Sample type": "Individual",
+    "Sample size": "9%",
+    "Number of records": "4,950,439",
+    "Number of variables": "139",
+    "Geographical coverage": "Great Britain",
+    "Lowest geography": "Local Authority Districts",
+    "dd_link": "https://doc.ukdataservice.ac.uk/doc/8248/mrdoc/pdf/8248_cmsecure81_restricted_ukda_data_dictionary.pdf",
+    "access_serv": "UK Data Service (UKDS)",
+    "catalogue_serv": "UKDS",
+    "support_serv": "UKDS",
+    "reg_serv": "UKDS",
+    "dd_serv": "UKDS",
+    "add_serv": "",
+    "Link": "https://datacatalogue.ukdataservice.ac.uk/studies/study/8248#details",
+    "doc_link": "https://datacatalogue.ukdataservice.ac.uk/studies/study/8248#documentation",
+    "add_link": ""
+  },
+  {
+    "Census year": "1991",
+    "Security level": "Safeguarded",
+    "Sample type": "Individual",
+    "Sample size": "2%",
+    "Number of records": "1,116,181",
+    "Number of variables": "67",
+    "Geographical coverage": "Great Britain",
+    "Lowest geography": "Local Authority Districts",
+    "dd_link": "https://doc.ukdataservice.ac.uk/doc/7210/mrdoc/allissue/gb91ind_ukda_data_dictionary.rtf",
+    "access_serv": "UK Data Service (UKDS)",
+    "catalogue_serv": "UKDS",
+    "support_serv": "UKDS",
+    "reg_serv": "UKDS",
+    "dd_serv": "UKDS",
+    "add_serv": "",
+    "Link": "https://datacatalogue.ukdataservice.ac.uk/studies/study/7210#details",
+    "doc_link": "https://datacatalogue.ukdataservice.ac.uk/studies/study/7210#documentation",
+    "add_link": ""
+  },
+  {
+    "Census year": "1991",
+    "Security level": "Safeguarded",
+    "Sample type": "Household",
+    "Sample size": "1%",
+    "Number of records": "541,922",
+    "Number of variables": "127",
+    "Geographical coverage": "Great Britain",
+    "Lowest geography": "Government Office Regions",
+    "dd_link": "https://doc.ukdataservice.ac.uk/doc/7211/mrdoc/allissue/gb91hhd_ukda_data_dictionary.rtf",
+    "access_serv": "UK Data Service (UKDS)",
+    "catalogue_serv": "UKDS",
+    "support_serv": "UKDS",
+    "reg_serv": "UKDS",
+    "dd_serv": "UKDS",
+    "add_serv": "",
+    "Link": "https://datacatalogue.ukdataservice.ac.uk/studies/study/7211#details",
+    "doc_link": "https://datacatalogue.ukdataservice.ac.uk/studies/study/7211#documentation",
+    "add_link": ""
+  },
+  {
+    "Census year": "2001",
+    "Security level": "Safeguarded",
+    "Sample type": "Individual",
+    "Sample size": "3%",
+    "Number of records": "1,843,525",
+    "Number of variables": "89",
+    "Geographical coverage": "UK",
+    "Lowest geography": "Government Office Regions",
+    "dd_link": "https://doc.ukdataservice.ac.uk/doc/7205/mrdoc/allissue/01uklicind-20061002_ukda_data_dictionary.rtf",
+    "access_serv": "UK Data Service (UKDS)",
+    "catalogue_serv": "UKDS",
+    "support_serv": "UKDS",
+    "reg_serv": "UKDS",
+    "dd_serv": "UKDS",
+    "add_serv": "",
+    "Link": "https://datacatalogue.ukdataservice.ac.uk/studies/study/7205#details",
+    "doc_link": "https://datacatalogue.ukdataservice.ac.uk/studies/study/7205#documentation",
+    "add_link": ""
+  },
+  {
+    "Census year": "2001",
+    "Security level": "Safeguarded",
+    "Sample type": "Individual",
+    "Sample size": "5%",
+    "Number of records": "2,965,871",
+    "Number of variables": "88",
+    "Geographical coverage": "UK",
+    "Lowest geography": "Local Authority Districts",
+    "dd_link": "https://doc.ukdataservice.ac.uk/doc/7207/mrdoc/allissue/01uklicsam-20070301_ukda_data_dictionary.rtf",
+    "access_serv": "UK Data Service (UKDS)",
+    "catalogue_serv": "UKDS",
+    "support_serv": "UKDS",
+    "reg_serv": "UKDS",
+    "dd_serv": "UKDS",
+    "add_serv": "",
+    "Link": "https://datacatalogue.ukdataservice.ac.uk/studies/study/7207#details",
+    "doc_link": "https://datacatalogue.ukdataservice.ac.uk/studies/study/7207#documentation",
+    "add_link": ""
+  },
+  {
+    "Census year": "2001",
+    "Security level": "Secure",
+    "Sample type": "Household",
+    "Sample size": "1%",
+    "Number of records": "525,715",
+    "Number of variables": "114",
+    "Geographical coverage": "England and Wales",
+    "Lowest geography": "None",
+    "dd_link": "https://doc.ukdataservice.ac.uk/doc/8097/mrdoc/pdf/8097_ukda_data_dictionary.pdf",
+    "access_serv": "UK Data Service (UKDS)",
+    "catalogue_serv": "UKDS",
+    "support_serv": "UKDS",
+    "reg_serv": "UKDS",
+    "dd_serv": "UKDS",
+    "add_serv": "",
+    "Link": "https://datacatalogue.ukdataservice.ac.uk/studies/study/8097#details",
+    "doc_link": "https://datacatalogue.ukdataservice.ac.uk/studies/study/8097#documentation",
+    "add_link": ""
+  },
+  {
+    "Census year": "2011",
+    "Security level": "Public",
+    "Sample type": "Individual",
+    "Sample size": "1%",
+    "Number of records": "569,741",
+    "Number of variables": "18",
+    "Geographical coverage": "England and Wales",
+    "Lowest geography": "Government Office Regions",
+    "dd_link": "https://doc.ukdataservice.ac.uk/doc/7613/mrdoc/pdf/7613_variablelist.pdf",
+    "access_serv": "UK Data Service (UKDS)",
+    "catalogue_serv": "UKDS",
+    "support_serv": "UKDS",
+    "reg_serv": "UKDS",
+    "dd_serv": "UKDS",
+    "add_serv": "Office for National Statistics",
+    "Link": "https://datacatalogue.ukdataservice.ac.uk/studies/study/7613#details",
+    "doc_link": "https://datacatalogue.ukdataservice.ac.uk/studies/study/7613#documentation",
+    "add_link": "https://www.ons.gov.uk/census/2011census/2011censusdata/censusmicrodata/microdatateachingfile"
+  },
+  {
+    "Census year": "2011",
+    "Security level": "Safeguarded",
+    "Sample type": "Individual",
+    "Sample size": "5%",
+    "Number of records": "2,848,155",
+    "Number of variables": "121",
+    "Geographical coverage": "England and Wales",
+    "Lowest geography": "Government Office Regions",
+    "dd_link": "https://doc.ukdataservice.ac.uk/doc/7605/mrdoc/ukda_data_dictionaries.zip",
+    "access_serv": "UK Data Service (UKDS)",
+    "catalogue_serv": "UKDS",
+    "support_serv": "UKDS",
+    "reg_serv": "UKDS",
+    "dd_serv": "UKDS",
+    "add_serv": "Office for National Statistics",
+    "Link": "https://datacatalogue.ukdataservice.ac.uk/studies/study/7605#details",
+    "doc_link": "https://datacatalogue.ukdataservice.ac.uk/studies/study/7605#documentation",
+    "add_link": "https://www.ons.gov.uk/census/2011census/2011censusdata/censusmicrodata/safeguardedmicrodata"
+  },
+  {
+    "Census year": "2011",
+    "Security level": "Safeguarded",
+    "Sample type": "Individual",
+    "Sample size": "5%",
+    "Number of records": "2,848,149",
+    "Number of variables": "121",
+    "Geographical coverage": "England and Wales",
+    "Lowest geography": "Local Authority Districts",
+    "dd_link": "https://doc.ukdataservice.ac.uk/doc/7682/mrdoc/allissue/recodev12_ukda_data_dictionary.rtf",
+    "access_serv": "UK Data Service (UKDS)",
+    "catalogue_serv": "UKDS",
+    "support_serv": "UKDS",
+    "reg_serv": "UKDS",
+    "dd_serv": "UKDS",
+    "add_serv": "Office for National Statistics",
+    "Link": "https://datacatalogue.ukdataservice.ac.uk/studies/study/7682#details",
+    "doc_link": "https://datacatalogue.ukdataservice.ac.uk/studies/study/7682#documentation",
+    "add_link": "https://www.ons.gov.uk/census/2011census/2011censusdata/censusmicrodata/safeguardedmicrodata"
+  },
+  {
+    "Census year": "2011",
+    "Security level": "Secure",
+    "Sample type": "Individual",
+    "Sample size": "10%",
+    "Number of records": "Over 5,000,000",
+    "Number of variables": "258",
+    "Geographical coverage": "England and Wales",
+    "Lowest geography": "Local Authority Districts",
+    "dd_link": "https://www.ons.gov.uk/file?uri=/census/2011census/2011censusdata/censusmicrodata/securemicrodata/securemicrodataindividualcodebookv16_tcm77-381617.xls",
+    "access_serv": "Office for National Statistics (ONS) Secure Research Service (SRS)",
+    "catalogue_serv": "Project Accreditation Service for the SRS (PASS)",
+    "support_serv": "CeLSIUS",
+    "reg_serv": "PASS",
+    "dd_serv": "ONS",
+    "add_serv": "",
+    "Link": "https://ons.metadata.works/browser/dataset/344/0",
+    "doc_link": "https://www.ons.gov.uk/census/2011census/2011censusdata/censusmicrodata/securemicrodata",
+    "add_link": ""
+  },
+  {
+    "Census year": "2011",
+    "Security level": "Secure",
+    "Sample type": "Household",
+    "Sample size": "10%",
+    "Number of records": "Over 5,000,000",
+    "Number of variables": "245",
+    "Geographical coverage": "England and Wales",
+    "Lowest geography": "Local Authority Districts",
+    "dd_link": "https://www.ons.gov.uk/file?uri=/census/2011census/2011censusdata/censusmicrodata/securemicrodata/securemicrodatahouseholdcodebookv15_tcm77-381624.xls",
+    "access_serv": "Office for National Statistics (ONS) Secure Research Service (SRS)",
+    "catalogue_serv": "Project Accreditation Service for the SRS (PASS)",
+    "support_serv": "CeLSIUS",
+    "reg_serv": "PASS",
+    "dd_serv": "ONS",
+    "add_serv": "",
+    "Link": "https://ons.metadata.works/browser/dataset/343/0",
+    "doc_link": "https://www.ons.gov.uk/census/2011census/2011censusdata/censusmicrodata/securemicrodata",
+    "add_link": ""
+  },
+  {
+    "Census year": "2021",
+    "Security level": "Public",
+    "Sample type": "Individual",
+    "Sample size": "1%",
+    "Number of records": "604,351",
+    "Number of variables": "19",
+    "Geographical coverage": "England and Wales",
+    "Lowest geography": "Regions",
+    "dd_link": "https://doc.ukdataservice.ac.uk/doc/9202/mrdoc/ukda_data_dictionaries.zip",
+    "access_serv": "UK Data Service (UKDS)",
+    "catalogue_serv": "UKDS",
+    "support_serv": "UKDS",
+    "reg_serv": "UKDS",
+    "dd_serv": "UKDS",
+    "add_serv": "Office for National Statistics",
+    "Link": "https://datacatalogue.ukdataservice.ac.uk/studies/study/9202#details",
+    "doc_link": "https://datacatalogue.ukdataservice.ac.uk/studies/study/9202#documentation",
+    "add_link": "https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationestimates/methodologies/userguidetocensus2021microdatasamplesenglandandwales"
+  },
+  {
+    "Census year": "2021",
+    "Security level": "Safeguarded",
+    "Sample type": "Individual",
+    "Sample size": "5%",
+    "Number of records": "3,021,455",
+    "Number of variables": "89",
+    "Geographical coverage": "England and Wales",
+    "Lowest geography": "Regions",
+    "dd_link": "https://doc.ukdataservice.ac.uk/doc/9154/mrdoc/ukda_data_dictionaries.zip",
+    "access_serv": "UK Data Service (UKDS)",
+    "catalogue_serv": "UKDS",
+    "support_serv": "UKDS",
+    "reg_serv": "UKDS",
+    "dd_serv": "UKDS",
+    "add_serv": "Office for National Statistics",
+    "Link": "https://datacatalogue.ukdataservice.ac.uk/studies/study/9154#details",
+    "doc_link": "https://datacatalogue.ukdataservice.ac.uk/studies/study/9154#documentation",
+    "add_link": "https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationestimates/methodologies/userguidetocensus2021microdatasamplesenglandandwales"
+  },
+  {
+    "Census year": "2021",
+    "Security level": "Safeguarded",
+    "Sample type": "Individual",
+    "Sample size": "5%",
+    "Number of records": "3,021,611",
+    "Number of variables": "87",
+    "Geographical coverage": "England and Wales",
+    "Lowest geography": "Local Authority Districts",
+    "dd_link": "https://doc.ukdataservice.ac.uk/doc/9155/mrdoc/ukda_data_dictionaries.zip",
+    "access_serv": "UK Data Service (UKDS)",
+    "catalogue_serv": "UKDS",
+    "support_serv": "UKDS",
+    "reg_serv": "UKDS",
+    "dd_serv": "UKDS",
+    "add_serv": "Office for National Statistics",
+    "Link": "https://datacatalogue.ukdataservice.ac.uk/studies/study/9155#details",
+    "doc_link": "https://datacatalogue.ukdataservice.ac.uk/studies/study/9155#documentation",
+    "add_link": "https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationestimates/methodologies/userguidetocensus2021microdatasamplesenglandandwales"
+  },
+  {
+    "Census year": "2021",
+    "Security level": "Safeguarded",
+    "Sample type": "Household",
+    "Sample size": "1%",
+    "Number of records": "606,210",
+    "Number of variables": "56",
+    "Geographical coverage": "England and Wales",
+    "Lowest geography": "Regions",
+    "dd_link": "https://doc.ukdataservice.ac.uk/doc/9156/mrdoc/ukda_data_dictionaries.zip",
+    "access_serv": "UK Data Service (UKDS)",
+    "catalogue_serv": "UKDS",
+    "support_serv": "UKDS",
+    "reg_serv": "UKDS",
+    "dd_serv": "UKDS",
+    "add_serv": "Office for National Statistics",
+    "Link": "https://datacatalogue.ukdataservice.ac.uk/studies/study/9156#details",
+    "doc_link": "https://datacatalogue.ukdataservice.ac.uk/studies/study/9156#documentation",
+    "add_link": "https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationestimates/methodologies/userguidetocensus2021microdatasamplesenglandandwales"
+  },
+  {
+    "Census year": "2021",
+    "Security level": "Secure",
+    "Sample type": "Individual",
+    "Sample size": "10%",
+    "Number of records": "6,204,787",
+    "Number of variables": "189",
+    "Geographical coverage": "England and Wales",
+    "Lowest geography": "Local Authority Districts",
+    "dd_link": "https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/microdatasamplecodescensus2021/current/copyofupdatedmicrodatasamplecodes2.zip",
+    "access_serv": "Office for National Statistics (ONS) Secure Research Service (SRS)",
+    "catalogue_serv": "Project Accreditation Service for the SRS (PASS)",
+    "support_serv": "CeLSIUS",
+    "reg_serv": "PASS",
+    "dd_serv": "ONS",
+    "add_serv": "",
+    "Link": "https://ons.metadata.works/browser/dataset/1940014/0",
+    "doc_link": "https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationestimates/methodologies/userguidetocensus2021microdatasamplesenglandandwales",
+    "add_link": ""
+  },
+  {
+    "Census year": "2021",
+    "Security level": "Secure",
+    "Sample type": "Household",
+    "Sample size": "10%",
+    "Number of records": "6,097,307",
+    "Number of variables": "194",
+    "Geographical coverage": "England and Wales",
+    "Lowest geography": "Local Authority Districts",
+    "dd_link": "https://www.ons.gov.uk/file?uri=/peoplepopulationandcommunity/populationandmigration/populationestimates/datasets/microdatasamplecodescensus2021/current/copyofupdatedmicrodatasamplecodes2.zip",
+    "access_serv": "Office for National Statistics (ONS) Secure Research Service (SRS)",
+    "catalogue_serv": "Project Accreditation Service for the SRS (PASS)",
+    "support_serv": "CeLSIUS",
+    "reg_serv": "PASS",
+    "dd_serv": "ONS",
+    "add_serv": "",
+    "Link": "https://ons.metadata.works/browser/dataset/1941545/0",
+    "doc_link": "https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationestimates/methodologies/userguidetocensus2021microdatasamplesenglandandwales",
+    "add_link": ""
+  }
+];
+
+        // Columns to hide from main table
+        const hiddenColumns = [
+            'Link', 'dd_link', 'access_serv', 'catalogue_serv', 
+            'support_serv', 'reg_serv', 'dd_serv', 'add_serv', 
+            'doc_link', 'add_link'
+        ];
+        
+        // Numeric columns to right-align
+        const numericColumns = ['Sample size', 'Number of records', 'Number of variables'];
+        
+        // Get visible columns
+        const allColumns = Object.keys(microdataRaw[0]);
+        const visibleColumns = allColumns.filter(col => 
+            col !== 'Census year' && !hiddenColumns.includes(col)
+        );
+        
+        let selectedRow = null;
+        let currentYear = null;
+        
+        // Initialize year dropdown
+        function initYearDropdown() {
+            const yearSelect = document.getElementById('yearSelect');
+            const years = [...new Set(microdataRaw.map(row => row['Census year']))].sort();
+            
+            years.forEach(year => {
+                const option = document.createElement('option');
+                option.value = year;
+                option.textContent = year;
+                yearSelect.appendChild(option);
+            });
+            
+            // Set first year as default
+            if (years.length > 0) {
+                yearSelect.value = years[0];
+                currentYear = years[0];
+                updateTable();
+            }
+            
+            yearSelect.addEventListener('change', (e) => {
+                currentYear = e.target.value;
+                selectedRow = null;
+                updateTable();
+                updateDetails();
+            });
+        }
+        
+        // Filter data by year
+        function getFilteredData() {
+            if (!currentYear) return [];
+            return microdataRaw.filter(row => row['Census year'] === currentYear);
+        }
+        
+        // Create table
+        function updateTable() {
+            const container = document.getElementById('tableContainer');
+            const filteredData = getFilteredData();
+            
+            if (filteredData.length === 0) {
+                container.innerHTML = '<p>No data available for selected year.</p>';
+                return;
+            }
+            
+            let html = '<table><thead><tr>';
+            
+            // Add headers â€” original column names
+            visibleColumns.forEach(col => {
+                const cls = numericColumns.includes(col) ? ' class="num"' : '';
+                html += `<th${cls}>${col}</th>`;
+            });
+            
+            html += '</tr></thead><tbody>';
+            
+            // Add rows
+            filteredData.forEach((row, index) => {
+                html += `<tr onclick="selectRow(${index})">`;
+                visibleColumns.forEach(col => {
+                    const cls = numericColumns.includes(col) ? ' class="num"' : '';
+                    html += `<td${cls}>${row[col] || ''}</td>`;
+                });
+                html += '</tr>';
+            });
+            
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        }
+        
+        // Select a row
+        function selectRow(index) {
+            selectedRow = index;
+            
+            // Update visual selection
+            const rows = document.querySelectorAll('tbody tr');
+            rows.forEach((row, i) => {
+                row.classList.toggle('selected', i === index);
+            });
+            
+            updateDetails();
+            
+            setTimeout(() => {
+                document.getElementById('detailsPanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 50);
+        }
+        
+        // Update details panel â€” original text preserved exactly
+        function updateDetails() {
+            const panel = document.getElementById('detailsPanel');
+            
+            if (selectedRow === null) {
+                panel.innerHTML = '';
+                return;
+            }
+            
+            const filteredData = getFilteredData();
+            const row = filteredData[selectedRow];
+            
+            let html = '<div class="details-panel">';
+            html += `<h4>${row['Census year']} Census ${row['Security level']} ${row['Sample type']} ${row['Sample size']} Sample</h4>`;
+            
+            // Access and user support
+            html += '<div class="detail-section">';
+            html += '<div class="detail-label">Access and user support</div>';
+            html += '<div class="detail-text">';
+            html += `This product can be accessed via the ${row.access_serv}. `;
+            html += `See the data catalogue entry for the product on the ${row.catalogue_serv} `;
+            html += `<a href="${row.Link}" target="_blank">website</a> for more details. `;
+            
+            if (row['Security level'] === 'Safeguarded') {
+                html += `Prospective users need to register with the ${row.reg_serv} and accept an End User License Agreement to access the data.`;
+            } else if (row['Security level'] === 'Secure') {
+                html += `Prospective users need to register with the ${row.reg_serv}, `;
+                html += `<a href="https://www.ons.gov.uk/aboutus/whatwedo/statistics/requestingstatistics/secureresearchservice/becomeanaccreditedresearcher" target="_blank">become full accredited researchers</a> `;
+                html += `under the Digital Economy Act 2017 (DEA) and submit a research project application to access the data. `;
+                
+                if (row['Census year'] === '2011' || row['Census year'] === '2021') {
+                    html += `Prospective users can contact CeLSIUS for support with developing their research project application. See the CeLSIUS <a href="https://www.ucl.ac.uk/population-health-sciences/epidemiology-health-care/research/ucl-research-department-epidemiology-public-health/research/health-and-social-surveys-research-group/studies/celsius" target="_blank">website</a> for more details.`;
+                }
+            }
+            
+            html += '</div>';
+            html += '</div>';
+            
+            // Documentation and metadata
+            html += '<div class="detail-section">';
+            html += '<div class="detail-label">Documentation and metadata</div>';
+            html += '<div class="detail-text">';
+            html += `Supporting documentation for this product, including user guides, quality and methodology information, and metadata, is available on the ${row.dd_serv} `;
+            html += `<a href="${row.doc_link}" target="_blank">website</a>.`;
+            html += '</div>';
+            html += '</div>';
+            
+            // Data dictionary
+            html += '<div class="detail-section">';
+            html += '<div class="detail-label">Data dictionary</div>';
+            html += '<div class="detail-text">';
+            html += `A data dictionary of the available ${row['Number of variables']} variables and their categories can be downloaded from the ${row.dd_serv} `;
+            html += `<a href="${row.dd_link}" target="_blank">website</a>.`;
+            html += '</div>';
+            html += '</div>';
+            
+            // Additional resources (if available)
+            if (row.add_link && row.add_link.trim() !== '') {
+                html += '<div class="detail-section">';
+                html += '<div class="detail-label">Other resources</div>';
+                html += '<div class="detail-text">';
+                html += `Additional resources and information for this product are available on the ${row.add_serv} `;
+                html += `<a href="${row.add_link}" target="_blank">website</a>.`;
+                html += '</div>';
+                html += '</div>';
+            }
+            
+            html += '</div>';
+            panel.innerHTML = html;
+        }
+        
+        // Initialize on page load
+        initYearDropdown();
+        updateDetails();
+    </script>
+</body>
+</html>
